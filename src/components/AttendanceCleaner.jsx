@@ -10,7 +10,7 @@ const STEPS = [
   "Trim Extra Columns (K+)",
   "Unmerge Columns D & E",
   "Remove E & Auto-fit D",
-  "Retain Final Layout (Faculty Name kept)",
+  "Retain Final Layout (Employee Name kept, Sr No. removed)",
   "Remove Duplicates (Id + Name + Date + Batch)",
 ];
 
