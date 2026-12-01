@@ -1,16 +1,13 @@
-export default function Logo({ size = 38 }) {
+// Aptech-style wordmark: italic white "Aptech", yellow swoosh, tagline.
+export default function Logo({ width = 190, tagline = true, dark = false }) {
+  const ink = dark ? "#0a1a5c" : "#ffffff";
   return (
-    <svg width={size} height={size} viewBox="0 0 48 48" aria-hidden="true">
-      <defs>
-        <linearGradient id="aptech-logo-grad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#3b9bff" />
-          <stop offset="1" stopColor="#1250d6" />
-        </linearGradient>
-      </defs>
-      <rect width="48" height="48" rx="13" fill="url(#aptech-logo-grad)" />
-      <path d="M8 36 L17 12 L26 36" fill="none" stroke="#fff" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M12 29 H22" stroke="#fff" strokeWidth="4" strokeLinecap="round" />
-      <path d="M31 12 V36 M31 25 L41 12 M33.5 22.5 L41 36" fill="none" stroke="#9fd0ff" strokeWidth="4.5" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width={width} viewBox="0 0 200 66" role="img" aria-label="Aptech – Learn Grow Excel" style={{ display: "block", maxWidth: "100%", height: "auto" }}>
+      <path d="M4 40 C16 28 30 14 46 8 C36 18 26 30 20 40 Z" fill="#fdb913" />
+      <text x="20" y="42" fill={ink} fontFamily="Georgia, 'Times New Roman', serif" fontStyle="italic" fontWeight="700" fontSize="44" letterSpacing="-1">Aptech</text>
+      {tagline && (
+        <text x="100" y="60" textAnchor="middle" fill={ink} fontFamily="Arial, Helvetica, sans-serif" fontWeight="600" fontSize="10.5" letterSpacing=".4">Learn • Grow • Excel</text>
+      )}
     </svg>
   );
 }

@@ -67,11 +67,7 @@ export default function LoginForm() {
       <div className="lg-shell">
         <section className="lg-hero">
           <div className="lg-brand">
-            <Logo size={52} />
-            <div>
-              <b>AK × Aptech</b>
-              <small>Learn <i>•</i> Grow <i>•</i> Excel</small>
-            </div>
+            <Logo width={230} />
           </div>
           <h1 className="lg-title">Welcome <span>Back!</span></h1>
           <p className="lg-sub">Login to your {APP_NAME}</p>
