@@ -2,7 +2,7 @@ export const SERVICES = [
   {
     id: "attendance",
     name: "Attendance Report Cleaning",
-    desc: "Clean, process and prepare attendance reports automatically. Duplicate rows are removed by enrolment id.",
+    desc: "Clean, process and prepare attendance reports automatically. Duplicate rows are removed by Student Id, Name, Date and Batch.",
     href: "/attendance",
     img: "/img/favicon.png",
     plain: true,

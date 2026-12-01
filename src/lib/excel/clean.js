@@ -11,7 +11,7 @@ import { requiredHeaders, normalizeHeader } from "./common";
  *  5. Unmerge columns D & E
  *  6. Remove E and resize D
  *  7. Retain final layout (rebuild the 7 required columns)
- *  8. Remove duplicate rows (enrolment id based) + re-number Sr No.
+ *  8. Remove duplicate rows (Student Id + Student Name + Attendance Date + Batch Details) + re-number Sr No.
  * ------------------------------------------------------------------ */
 
 function deleteColumns(ws, startIndex, count) {
@@ -98,22 +98,42 @@ export function findHeaderRowAndColumns(ws) {
   return null;
 }
 
-function rebuildRequiredColumns(ws) {
+// The faculty column is kept (it is useful for filtering). It is read from the ORIGINAL sheet
+// before any column is deleted, then appended as the last column of the cleaned file.
+const FACULTY_ALIASES = ["faculty name", "faculty", "faculty names", "faculty/trainer", "trainer name", "trainer", "teacher name", "teacher", "instructor name", "instructor"];
+
+function captureFaculty(ws) {
+  const data = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false });
+  for (let r = 0; r < Math.min(data.length, 30); r++) {
+    const row = data[r].map(normalizeHeader);
+    const col = row.findIndex((v) => FACULTY_ALIASES.includes(v));
+    if (col !== -1) {
+      const label = String(data[r][col]).trim() || "Faculty Name";
+      return { label, byRow: data.map((cells) => (cells[col] ?? "")) };
+    }
+  }
+  return null;
+}
+
+function rebuildRequiredColumns(ws, faculty) {
   const result = findHeaderRowAndColumns(ws);
   if (!result) return false;
 
   const { rowIndex, columns, data } = result;
   if (Object.keys(columns).length !== requiredHeaders.length) return false;
 
-  const output = [requiredHeaders];
+  const output = [faculty ? [...requiredHeaders, faculty.label] : requiredHeaders];
   for (let r = rowIndex + 1; r < data.length; r++) {
     const sourceRow = data[r];
     const newRow = requiredHeaders.map((header) => sourceRow[columns[header]] ?? "");
-    if (newRow.some((v) => String(v).trim() !== "")) output.push(newRow);
+    if (newRow.some((v) => String(v).trim() !== "")) {
+      if (faculty) newRow.push(faculty.byRow[r] ?? "");
+      output.push(newRow);
+    }
   }
 
   const newWs = XLSX.utils.aoa_to_sheet(output);
-  newWs["!cols"] = [{ wch: 9 }, { wch: 16 }, { wch: 25 }, { wch: 18 }, { wch: 22 }, { wch: 22 }, { wch: 25 }];
+  newWs["!cols"] = [{ wch: 9 }, { wch: 16 }, { wch: 25 }, { wch: 18 }, { wch: 22 }, { wch: 22 }, { wch: 25 }, { wch: 24 }];
 
   Object.keys(ws).forEach((key) => delete ws[key]);
   Object.assign(ws, newWs);
@@ -122,18 +142,11 @@ function rebuildRequiredColumns(ws) {
 
 /* ---------- duplicate removal ---------- */
 
-const DEFAULT_DEDUPE_COLUMNS = ["Student Id", "Attendance Date", "Module Name", "Session Name"];
+// Duplicates are judged on exactly these columns (a stale DEDUPE_KEY_COLUMNS in .env is ignored).
+const DEDUPE_COLUMNS = ["Student Id", "Student Name", "Attendance Date", "Batch Details"];
 
-// Reads DEDUPE_KEY_COLUMNS from .env (names must be one of the 7 required headers).
 export function dedupeKeyHeaders() {
-  const raw = process.env.DEDUPE_KEY_COLUMNS;
-  if (!raw) return DEFAULT_DEDUPE_COLUMNS;
-
-  const list = raw
-    .split(",")
-    .map((s) => requiredHeaders.find((h) => normalizeHeader(h) === normalizeHeader(s)))
-    .filter(Boolean);
-  return list.length ? [...new Set(list)] : DEFAULT_DEDUPE_COLUMNS;
+  return DEDUPE_COLUMNS;
 }
 
 // Removes rows whose key columns repeat (first row is kept). Sr No. is never part of the
@@ -245,13 +258,14 @@ export function processWorkbook(buffer) {
 
   const ws = workbook.Sheets[workbook.SheetNames[0]];
 
+  const faculty = captureFaculty(ws); // keep faculty names for easy filtering
   delete ws["!protect"]; // 1. unprotect
   deleteColumns(ws, 2, 7); // 2. delete C-I
   deleteColumns(ws, 7, 4); // 3. delete H-K (after step 2)
   deleteColumnsFrom(ws, 10); // 4. delete K onwards
   unmergeDE(ws); // 5. unmerge D & E
   removeColumnEAndResizeD(ws); // 6. delete E, resize D
-  const requiredColumnsFound = rebuildRequiredColumns(ws); // 7. final layout
+  const requiredColumnsFound = rebuildRequiredColumns(ws, faculty); // 7. final layout
   const dedupe = removeDuplicateRows(ws, dedupeKeyHeaders()); // 8. remove duplicates
 
   const preview = buildPreview(ws);
@@ -262,6 +276,7 @@ export function processWorkbook(buffer) {
     preview,
     stats: {
       requiredColumnsFound,
+      facultyKept: Boolean(faculty) && requiredColumnsFound,
       rowsBefore: dedupe.rowsBefore,
       rowsAfter: dedupe.rowsAfter,
       duplicatesRemoved: dedupe.removed,

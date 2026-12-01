@@ -10,8 +10,8 @@ const STEPS = [
   "Trim Extra Columns (K+)",
   "Unmerge Columns D & E",
   "Remove E & Auto-fit D",
-  "Retain Final Layout",
-  "Remove Duplicates (Enrolment ID)",
+  "Retain Final Layout (Faculty Name kept)",
+  "Remove Duplicates (Id + Name + Date + Batch)",
 ];
 
 const okExt = (f) => /\.(xlsx|xls|xlsm)$/i.test(f.name);
@@ -64,7 +64,7 @@ export default function AttendanceCleaner() {
     <>
       <div className="page-title">
         <h1>Attendance Report Cleaning</h1>
-        <p>Upload the raw attendance report. The file is processed on the server and duplicate rows are removed by enrolment id.</p>
+        <p>Upload the raw attendance report. The file is processed on the server and duplicate rows are removed using Student Id, Student Name, Attendance Date and Batch Details.</p>
       </div>
 
       <div className="grid-2">
