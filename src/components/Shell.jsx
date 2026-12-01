@@ -14,7 +14,7 @@ export default function Shell({ user, children }) {
   const router = useRouter();
 
   const items = [
-    { href: "/dashboard", label: "Services", icon: "grid" },
+    { href: "/dashboard", label: "Dashboard", icon: "home" },
     { href: "/attendance", label: "Attendance", icon: "file" },
     { href: "/sar", label: "SAR", icon: "chart" },
     ...(user.role === "admin" ? [{ href: "/users", label: "Users", icon: "users" }] : []),
@@ -35,10 +35,10 @@ export default function Shell({ user, children }) {
       {/* Sidebar on laptop/tablet, bottom tab bar on phones (same element, CSS switches it) */}
       <aside className="sidebar">
         <div className="logo">
-          <Logo />
+          <Logo size={42} />
           <div className="logo-text">
             <b>AK × Aptech</b>
-            <small>Portal</small>
+            <small>Learn • Grow • Excel</small>
           </div>
         </div>
         <nav className="menu">
@@ -52,6 +52,10 @@ export default function Shell({ user, children }) {
             );
           })}
         </nav>
+        <div className="side-card">
+          <span className="side-cap"><Icon name="cap" /></span>
+          <b>Learn<br />Grow<br />Excel</b>
+        </div>
       </aside>
 
       <main className="main">
