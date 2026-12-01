@@ -98,9 +98,9 @@ export function findHeaderRowAndColumns(ws) {
   return null;
 }
 
-// The Employee Name column is kept (it is useful for filtering). It is read from the ORIGINAL sheet
+// The faculty column is kept (it is useful for filtering). It is read from the ORIGINAL sheet
 // before any column is deleted, then appended as the last column of the cleaned file.
-const FACULTY_ALIASES = ["employee name", "employee", "employee names", "emp name", "faculty name", "faculty", "faculty names", "faculty/trainer", "trainer name", "trainer", "teacher name", "teacher", "instructor name", "instructor"];
+const FACULTY_ALIASES = ["faculty name", "faculty", "faculty names", "faculty/trainer", "trainer name", "trainer", "teacher name", "teacher", "instructor name", "instructor"];
 
 function captureFaculty(ws) {
   const data = XLSX.utils.sheet_to_json(ws, { header: 1, defval: "", raw: false });
@@ -108,7 +108,7 @@ function captureFaculty(ws) {
     const row = data[r].map(normalizeHeader);
     const col = row.findIndex((v) => FACULTY_ALIASES.includes(v));
     if (col !== -1) {
-      const label = String(data[r][col]).trim() || "Employee Name";
+      const label = String(data[r][col]).trim() || "Faculty Name";
       return { label, byRow: data.map((cells) => (cells[col] ?? "")) };
     }
   }
@@ -122,12 +122,10 @@ function rebuildRequiredColumns(ws, faculty) {
   const { rowIndex, columns, data } = result;
   if (Object.keys(columns).length !== requiredHeaders.length) return false;
 
-  // Sr No. is only used to recognise the header row; it is not part of the output.
-  const outHeaders = requiredHeaders.filter((h) => h !== "Sr No.");
-  const output = [faculty ? [...outHeaders, faculty.label] : outHeaders];
+  const output = [faculty ? [...requiredHeaders, faculty.label] : requiredHeaders];
   for (let r = rowIndex + 1; r < data.length; r++) {
     const sourceRow = data[r];
-    const newRow = outHeaders.map((header) => sourceRow[columns[header]] ?? "");
+    const newRow = requiredHeaders.map((header) => sourceRow[columns[header]] ?? "");
     if (newRow.some((v) => String(v).trim() !== "")) {
       if (faculty) newRow.push(faculty.byRow[r] ?? "");
       output.push(newRow);
@@ -135,7 +133,7 @@ function rebuildRequiredColumns(ws, faculty) {
   }
 
   const newWs = XLSX.utils.aoa_to_sheet(output);
-  newWs["!cols"] = [{ wch: 16 }, { wch: 25 }, { wch: 18 }, { wch: 22 }, { wch: 22 }, { wch: 25 }, { wch: 24 }];
+  newWs["!cols"] = [{ wch: 9 }, { wch: 16 }, { wch: 25 }, { wch: 18 }, { wch: 22 }, { wch: 22 }, { wch: 25 }, { wch: 24 }];
 
   Object.keys(ws).forEach((key) => delete ws[key]);
   Object.assign(ws, newWs);
